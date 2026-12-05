@@ -938,6 +938,10 @@ public enum Components {
         @frozen public enum SegmentBucketedMatchRulesTypes: String, Codable, Hashable, Sendable, CaseIterable {
             case bucketed_into_segment = "bucketed_into_segment"
         }
+        /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRulesTypes`.
+        @frozen public enum ExperienceKeyBucketedMatchRulesTypes: String, Codable, Hashable, Sendable, CaseIterable {
+            case bucketed_into_experience_key = "bucketed_into_experience_key"
+        }
         /// - Remark: Generated from `#/components/schemas/DayOfWeekMatchRulesTypes`.
         @frozen public enum DayOfWeekMatchRulesTypes: String, Codable, Hashable, Sendable, CaseIterable {
             case local_time_day_of_week = "local_time_day_of_week"
@@ -2299,6 +2303,98 @@ public enum Components {
                 try self.value2.encode(to: encoder)
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule`.
+        public struct ExperienceKeyBucketedMatchRule: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value1`.
+            public var value1: Components.Schemas.BaseRuleWithStringValue
+            /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2`.
+            public struct Value2Payload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/rule_type`.
+                public var rule_type: Components.Schemas.ExperienceKeyBucketedMatchRulesTypes
+                /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching`.
+                public struct matchingPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value1`.
+                    public var value1: Components.Schemas.BaseMatch
+                    /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value2`.
+                    public struct Value2Payload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value2/match_type`.
+                        public var match_type: Components.Schemas.ChoiceMatchingOptions?
+                        /// Creates a new `Value2Payload`.
+                        ///
+                        /// - Parameters:
+                        ///   - match_type:
+                        public init(match_type: Components.Schemas.ChoiceMatchingOptions? = nil) {
+                            self.match_type = match_type
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case match_type
+                        }
+                    }
+                    /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value2`.
+                    public var value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload.Value2Payload
+                    /// Creates a new `matchingPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - value1:
+                    ///   - value2:
+                    public init(
+                        value1: Components.Schemas.BaseMatch,
+                        value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload.Value2Payload
+                    ) {
+                        self.value1 = value1
+                        self.value2 = value2
+                    }
+                    public init(from decoder: any Swift.Decoder) throws {
+                        self.value1 = try .init(from: decoder)
+                        self.value2 = try .init(from: decoder)
+                    }
+                    public func encode(to encoder: any Swift.Encoder) throws {
+                        try self.value1.encode(to: encoder)
+                        try self.value2.encode(to: encoder)
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching`.
+                public var matching: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload?
+                /// Creates a new `Value2Payload`.
+                ///
+                /// - Parameters:
+                ///   - rule_type:
+                ///   - matching:
+                public init(
+                    rule_type: Components.Schemas.ExperienceKeyBucketedMatchRulesTypes,
+                    matching: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload? = nil
+                ) {
+                    self.rule_type = rule_type
+                    self.matching = matching
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case rule_type
+                    case matching
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2`.
+            public var value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload
+            /// Creates a new `ExperienceKeyBucketedMatchRule`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.BaseRuleWithStringValue,
+                value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                self.value1 = try .init(from: decoder)
+                self.value2 = try .init(from: decoder)
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try self.value1.encode(to: encoder)
+                try self.value2.encode(to: encoder)
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/DayOfWeekMatchRule`.
         public struct DayOfWeekMatchRule: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/DayOfWeekMatchRule/value1`.
@@ -2861,6 +2957,8 @@ public enum Components {
             case browser_version(Components.Schemas.GenericTextMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElement/GenericBoolMatchRule`.
             case bucketed_into_experience(Components.Schemas.GenericBoolMatchRule)
+            /// - Remark: Generated from `#/components/schemas/RuleElement/ExperienceKeyBucketedMatchRule`.
+            case bucketed_into_experience_key(Components.Schemas.ExperienceKeyBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElement/SegmentBucketedMatchRule`.
             case bucketed_into_segment(Components.Schemas.SegmentBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElement/GenericTextMatchRule`.
@@ -2971,6 +3069,8 @@ public enum Components {
                     self = .browser_version(try .init(from: decoder))
                 case "bucketed_into_experience":
                     self = .bucketed_into_experience(try .init(from: decoder))
+                case "bucketed_into_experience_key":
+                    self = .bucketed_into_experience_key(try .init(from: decoder))
                 case "bucketed_into_segment":
                     self = .bucketed_into_segment(try .init(from: decoder))
                 case "campaign":
@@ -3081,6 +3181,8 @@ public enum Components {
                     try value.encode(to: encoder)
                 case let .bucketed_into_experience(value):
                     try value.encode(to: encoder)
+                case let .bucketed_into_experience_key(value):
+                    try value.encode(to: encoder)
                 case let .bucketed_into_segment(value):
                     try value.encode(to: encoder)
                 case let .campaign(value):
@@ -3186,6 +3288,8 @@ public enum Components {
             case browser_version(Components.Schemas.GenericTextMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElementAudience/GenericBoolMatchRule`.
             case bucketed_into_experience(Components.Schemas.GenericBoolMatchRule)
+            /// - Remark: Generated from `#/components/schemas/RuleElementAudience/ExperienceKeyBucketedMatchRule`.
+            case bucketed_into_experience_key(Components.Schemas.ExperienceKeyBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElementAudience/SegmentBucketedMatchRule`.
             case bucketed_into_segment(Components.Schemas.SegmentBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElementAudience/GenericTextMatchRule`.
@@ -3300,6 +3404,8 @@ public enum Components {
                     self = .browser_version(try .init(from: decoder))
                 case "bucketed_into_experience":
                     self = .bucketed_into_experience(try .init(from: decoder))
+                case "bucketed_into_experience_key":
+                    self = .bucketed_into_experience_key(try .init(from: decoder))
                 case "bucketed_into_segment":
                     self = .bucketed_into_segment(try .init(from: decoder))
                 case "campaign":
@@ -3413,6 +3519,8 @@ public enum Components {
                 case let .browser_version(value):
                     try value.encode(to: encoder)
                 case let .bucketed_into_experience(value):
+                    try value.encode(to: encoder)
+                case let .bucketed_into_experience_key(value):
                     try value.encode(to: encoder)
                 case let .bucketed_into_segment(value):
                     try value.encode(to: encoder)
@@ -3767,20 +3875,7 @@ public enum Components {
             ///
             ///
             /// - Remark: Generated from `#/components/schemas/VisitorInsightsBase/sampling_rate`.
-            @frozen public enum sampling_ratePayload: Int, Codable, Hashable, Sendable, CaseIterable {
-                case _5 = 5
-                case _10 = 10
-                case _20 = 20
-                case _30 = 30
-                case _40 = 40
-                case _50 = 50
-            }
-            /// The percentage of visitors included in sampling for Convert Signals session recordings and Heatmaps for this project.
-            /// Higher values collect data from a larger share of traffic and consume allocation faster.
-            ///
-            ///
-            /// - Remark: Generated from `#/components/schemas/VisitorInsightsBase/sampling_rate`.
-            public var sampling_rate: Components.Schemas.VisitorInsightsBase.sampling_ratePayload?
+            public var sampling_rate: Swift.Int?
             /// Maximum number of visits per variation used when generating a heatmap for this project.
             /// Applies to newly created heatmaps when an experience is activated.
             ///
@@ -3808,7 +3903,7 @@ public enum Components {
             public init(
                 enabled: Swift.Bool? = nil,
                 obfuscate_text: Swift.Bool? = nil,
-                sampling_rate: Components.Schemas.VisitorInsightsBase.sampling_ratePayload? = nil,
+                sampling_rate: Swift.Int? = nil,
                 heatmap_visits_limit: Components.Schemas.VisitorInsightsBase.heatmap_visits_limitPayload? = nil
             ) {
                 self.enabled = enabled
@@ -4332,25 +4427,31 @@ public enum Components {
             public var project_id: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ConfigOptionalResponseData/visitor_insights`.
             public var visitor_insights: Components.Schemas.VisitorInsightsData?
+            /// - Remark: Generated from `#/components/schemas/ConfigOptionalResponseData/recordings`.
+            public var recordings: Components.Schemas.RecordingsBlock?
             /// Creates a new `ConfigOptionalResponseData`.
             ///
             /// - Parameters:
             ///   - account_id: Account ID
             ///   - project_id: Project ID
             ///   - visitor_insights:
+            ///   - recordings:
             public init(
                 account_id: Swift.String? = nil,
                 project_id: Swift.String? = nil,
-                visitor_insights: Components.Schemas.VisitorInsightsData? = nil
+                visitor_insights: Components.Schemas.VisitorInsightsData? = nil,
+                recordings: Components.Schemas.RecordingsBlock? = nil
             ) {
                 self.account_id = account_id
                 self.project_id = project_id
                 self.visitor_insights = visitor_insights
+                self.recordings = recordings
             }
             public enum CodingKeys: String, CodingKey {
                 case account_id
                 case project_id
                 case visitor_insights
+                case recordings
             }
         }
         /// The fundamental structure representing a single modification applied within an experience's variation. The specific content and behavior of the change are determined by its `type` and detailed in the `data` object.
@@ -6419,6 +6520,45 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ConfigExperience/settings`.
             public var settings: Components.Schemas.ConfigExperience.settingsPayload?
+            /// Per-experience Visitor Insights flags for the tracking script.
+            /// Present as an object when project visitor_insights.enabled is on (`heatmap_enabled` and
+            /// `signals_enabled` default true). Omitted when the project setting is off.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights`.
+            public struct visitor_insightsPayload: Codable, Hashable, Sendable {
+                /// Whether heatmaps are enabled for this experience.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights/heatmap_enabled`.
+                public var heatmap_enabled: Swift.Bool?
+                /// Whether session recordings (Convert Signals™) are enabled for this experience.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights/signals_enabled`.
+                public var signals_enabled: Swift.Bool?
+                /// Creates a new `visitor_insightsPayload`.
+                ///
+                /// - Parameters:
+                ///   - heatmap_enabled: Whether heatmaps are enabled for this experience.
+                ///   - signals_enabled: Whether session recordings (Convert Signals™) are enabled for this experience.
+                public init(
+                    heatmap_enabled: Swift.Bool? = nil,
+                    signals_enabled: Swift.Bool? = nil
+                ) {
+                    self.heatmap_enabled = heatmap_enabled
+                    self.signals_enabled = signals_enabled
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case heatmap_enabled
+                    case signals_enabled
+                }
+            }
+            /// Per-experience Visitor Insights flags for the tracking script.
+            /// Present as an object when project visitor_insights.enabled is on (`heatmap_enabled` and
+            /// `signals_enabled` default true). Omitted when the project setting is off.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights`.
+            public var visitor_insights: Components.Schemas.ConfigExperience.visitor_insightsPayload?
             /// Creates a new `ConfigExperience`.
             ///
             /// - Parameters:
@@ -6440,6 +6580,7 @@ public enum Components {
             ///   - environments: List of environments that this experience is supposed to run on. The full list of available environments is defined at 
             ///   - environment: The environment where this experience will run. It has to be one of the environments defined at the project level
             ///   - settings: Various experience's settings
+            ///   - visitor_insights: Per-experience Visitor Insights flags for the tracking script.
             public init(
                 id: Swift.String? = nil,
                 name: Swift.String? = nil,
@@ -6458,7 +6599,8 @@ public enum Components {
                 integrations: Components.Schemas.ConfigExperience.integrationsPayload? = nil,
                 environments: [Swift.String]? = nil,
                 environment: Swift.String? = nil,
-                settings: Components.Schemas.ConfigExperience.settingsPayload? = nil
+                settings: Components.Schemas.ConfigExperience.settingsPayload? = nil,
+                visitor_insights: Components.Schemas.ConfigExperience.visitor_insightsPayload? = nil
             ) {
                 self.id = id
                 self.name = name
@@ -6478,6 +6620,7 @@ public enum Components {
                 self.environments = environments
                 self.environment = environment
                 self.settings = settings
+                self.visitor_insights = visitor_insights
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -6498,6 +6641,7 @@ public enum Components {
                 case environments
                 case environment
                 case settings
+                case visitor_insights
             }
         }
         /// Multipage Experience Page object
@@ -8504,7 +8648,7 @@ public enum Components {
                 /// The sampling rate for tracking events.
                 ///
                 /// - Remark: Generated from `#/components/schemas/VisitorInsightsData/value2/sampling_rate`.
-                public var sampling_rate: Swift.Double?
+                public var sampling_rate: Swift.Int?
                 /// Creates a new `Value2Payload`.
                 ///
                 /// - Parameters:
@@ -8512,7 +8656,7 @@ public enum Components {
                 ///   - sampling_rate: The sampling rate for tracking events.
                 public init(
                     tracking_id: Components.Schemas.VisitorInsightsTrackingId? = nil,
-                    sampling_rate: Swift.Double? = nil
+                    sampling_rate: Swift.Int? = nil
                 ) {
                     self.tracking_id = tracking_id
                     self.sampling_rate = sampling_rate
@@ -8712,6 +8856,291 @@ public enum Components {
                 case let .ga4(value):
                     try value.encode(to: encoder)
                 }
+            }
+        }
+        /// The recordings block of the project optional settings (CAP-1). An absent block, a malformed block and enabled: false each mean no recording (AD-5). kill: true means stop at once, whatever level set it.
+        ///
+        /// - Remark: Generated from `#/components/schemas/RecordingsBlock`.
+        public struct RecordingsBlock: Codable, Hashable, Sendable {
+            /// The semantic version of the recording contract (AD-8). The schema fixes its shape and not its value.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/contract_version`.
+            public var contract_version: Swift.String
+            /// Whether the project records (CAP-1). The value false means no recording.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/enabled`.
+            public var enabled: Swift.Bool
+            /// Stop all recording at once when true, whatever level set it (CAP-1).
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/kill`.
+            public var kill: Swift.Bool
+            /// The effective sampling rate in percent. Pacing can make it fractional (AD-31).
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/sampling_rate`.
+            public var sampling_rate: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/masking`.
+            public var masking: Components.Schemas.RecordingMasking
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/url_rules`.
+            public var url_rules: Components.Schemas.RecordingUrlRules
+            /// The minimum recording duration that qualifies a recording, in milliseconds (FR-4).
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/min_duration_ms`.
+            public var min_duration_ms: Swift.Int
+            /// Whether the page key keeps the URL hash for hash-routed apps (AD-18).
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/hash_router`.
+            public var hash_router: Swift.Bool
+            /// The collection base URL of the project. It is an https URL whose path ends in /recordings, with no trailing slash, query or fragment (AD-17).
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingsBlock/endpoint`.
+            public var endpoint: Swift.String
+            /// Creates a new `RecordingsBlock`.
+            ///
+            /// - Parameters:
+            ///   - contract_version: The semantic version of the recording contract (AD-8). The schema fixes its shape and not its value.
+            ///   - enabled: Whether the project records (CAP-1). The value false means no recording.
+            ///   - kill: Stop all recording at once when true, whatever level set it (CAP-1).
+            ///   - sampling_rate: The effective sampling rate in percent. Pacing can make it fractional (AD-31).
+            ///   - masking:
+            ///   - url_rules:
+            ///   - min_duration_ms: The minimum recording duration that qualifies a recording, in milliseconds (FR-4).
+            ///   - hash_router: Whether the page key keeps the URL hash for hash-routed apps (AD-18).
+            ///   - endpoint: The collection base URL of the project. It is an https URL whose path ends in /recordings, with no trailing slash, query or fragment (AD-17).
+            public init(
+                contract_version: Swift.String,
+                enabled: Swift.Bool,
+                kill: Swift.Bool,
+                sampling_rate: Swift.Double,
+                masking: Components.Schemas.RecordingMasking,
+                url_rules: Components.Schemas.RecordingUrlRules,
+                min_duration_ms: Swift.Int,
+                hash_router: Swift.Bool,
+                endpoint: Swift.String
+            ) {
+                self.contract_version = contract_version
+                self.enabled = enabled
+                self.kill = kill
+                self.sampling_rate = sampling_rate
+                self.masking = masking
+                self.url_rules = url_rules
+                self.min_duration_ms = min_duration_ms
+                self.hash_router = hash_router
+                self.endpoint = endpoint
+            }
+            public enum CodingKeys: String, CodingKey {
+                case contract_version
+                case enabled
+                case kill
+                case sampling_rate
+                case masking
+                case url_rules
+                case min_duration_ms
+                case hash_router
+                case endpoint
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.contract_version = try container.decode(
+                    Swift.String.self,
+                    forKey: .contract_version
+                )
+                self.enabled = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .enabled
+                )
+                self.kill = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .kill
+                )
+                self.sampling_rate = try container.decode(
+                    Swift.Double.self,
+                    forKey: .sampling_rate
+                )
+                self.masking = try container.decode(
+                    Components.Schemas.RecordingMasking.self,
+                    forKey: .masking
+                )
+                self.url_rules = try container.decode(
+                    Components.Schemas.RecordingUrlRules.self,
+                    forKey: .url_rules
+                )
+                self.min_duration_ms = try container.decode(
+                    Swift.Int.self,
+                    forKey: .min_duration_ms
+                )
+                self.hash_router = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .hash_router
+                )
+                self.endpoint = try container.decode(
+                    Swift.String.self,
+                    forKey: .endpoint
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "contract_version",
+                    "enabled",
+                    "kill",
+                    "sampling_rate",
+                    "masking",
+                    "url_rules",
+                    "min_duration_ms",
+                    "hash_router",
+                    "endpoint"
+                ])
+            }
+        }
+        /// One URL rule. It matches the base URL of a page, which has no query string, by a match type and a value.
+        ///
+        /// - Remark: Generated from `#/components/schemas/UrlRule`.
+        public struct UrlRule: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/UrlRule/match_type`.
+            public var match_type: Components.Schemas.TextMatchingOptions
+            /// The text to match. The 512-character bound is a provisional value until Phase 0a.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UrlRule/value`.
+            public var value: Swift.String
+            /// Creates a new `UrlRule`.
+            ///
+            /// - Parameters:
+            ///   - match_type:
+            ///   - value: The text to match. The 512-character bound is a provisional value until Phase 0a.
+            public init(
+                match_type: Components.Schemas.TextMatchingOptions,
+                value: Swift.String
+            ) {
+                self.match_type = match_type
+                self.value = value
+            }
+            public enum CodingKeys: String, CodingKey {
+                case match_type
+                case value
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.match_type = try container.decode(
+                    Components.Schemas.TextMatchingOptions.self,
+                    forKey: .match_type
+                )
+                self.value = try container.decode(
+                    Swift.String.self,
+                    forKey: .value
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "match_type",
+                    "value"
+                ])
+            }
+        }
+        /// A list of URL rules. The bound of 50 items is a provisional value until Phase 0a.
+        ///
+        /// - Remark: Generated from `#/components/schemas/UrlRuleList`.
+        public typealias UrlRuleList = [Components.Schemas.UrlRule]
+        /// A list of CSS selectors. The bounds of 50 items and 512 characters are provisional values until Phase 0a.
+        ///
+        /// - Remark: Generated from `#/components/schemas/CssSelectorList`.
+        public typealias CssSelectorList = [Swift.String]
+        /// What the recorder masks, blocks or unmasks (FR-6).
+        ///
+        /// - Remark: Generated from `#/components/schemas/RecordingMasking`.
+        public struct RecordingMasking: Codable, Hashable, Sendable {
+            /// Masks all text when true.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordingMasking/text`.
+            public var text: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/RecordingMasking/mask_selectors`.
+            public var mask_selectors: Components.Schemas.CssSelectorList
+            /// - Remark: Generated from `#/components/schemas/RecordingMasking/block_selectors`.
+            public var block_selectors: Components.Schemas.CssSelectorList
+            /// - Remark: Generated from `#/components/schemas/RecordingMasking/unmask_selectors`.
+            public var unmask_selectors: Components.Schemas.CssSelectorList
+            /// Creates a new `RecordingMasking`.
+            ///
+            /// - Parameters:
+            ///   - text: Masks all text when true.
+            ///   - mask_selectors:
+            ///   - block_selectors:
+            ///   - unmask_selectors:
+            public init(
+                text: Swift.Bool,
+                mask_selectors: Components.Schemas.CssSelectorList,
+                block_selectors: Components.Schemas.CssSelectorList,
+                unmask_selectors: Components.Schemas.CssSelectorList
+            ) {
+                self.text = text
+                self.mask_selectors = mask_selectors
+                self.block_selectors = block_selectors
+                self.unmask_selectors = unmask_selectors
+            }
+            public enum CodingKeys: String, CodingKey {
+                case text
+                case mask_selectors
+                case block_selectors
+                case unmask_selectors
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.text = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .text
+                )
+                self.mask_selectors = try container.decode(
+                    Components.Schemas.CssSelectorList.self,
+                    forKey: .mask_selectors
+                )
+                self.block_selectors = try container.decode(
+                    Components.Schemas.CssSelectorList.self,
+                    forKey: .block_selectors
+                )
+                self.unmask_selectors = try container.decode(
+                    Components.Schemas.CssSelectorList.self,
+                    forKey: .unmask_selectors
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "text",
+                    "mask_selectors",
+                    "block_selectors",
+                    "unmask_selectors"
+                ])
+            }
+        }
+        /// The pages that a recording may cover (FR-2). A page view outside the rules is not captured, and recording continues on the next matching page view. A page view is recorded when it matches one include rule. An empty include list means every page. A page view that matches any exclude rule is never recorded, so exclude wins over include.
+        ///
+        /// - Remark: Generated from `#/components/schemas/RecordingUrlRules`.
+        public struct RecordingUrlRules: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RecordingUrlRules/include`.
+            public var include: Components.Schemas.UrlRuleList
+            /// - Remark: Generated from `#/components/schemas/RecordingUrlRules/exclude`.
+            public var exclude: Components.Schemas.UrlRuleList
+            /// Creates a new `RecordingUrlRules`.
+            ///
+            /// - Parameters:
+            ///   - include:
+            ///   - exclude:
+            public init(
+                include: Components.Schemas.UrlRuleList,
+                exclude: Components.Schemas.UrlRuleList
+            ) {
+                self.include = include
+                self.exclude = exclude
+            }
+            public enum CodingKeys: String, CodingKey {
+                case include
+                case exclude
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.include = try container.decode(
+                    Components.Schemas.UrlRuleList.self,
+                    forKey: .include
+                )
+                self.exclude = try container.decode(
+                    Components.Schemas.UrlRuleList.self,
+                    forKey: .exclude
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "include",
+                    "exclude"
+                ])
             }
         }
         /// Base Segment object
