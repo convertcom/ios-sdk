@@ -938,6 +938,10 @@ public enum Components {
         @frozen public enum SegmentBucketedMatchRulesTypes: String, Codable, Hashable, Sendable, CaseIterable {
             case bucketed_into_segment = "bucketed_into_segment"
         }
+        /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRulesTypes`.
+        @frozen public enum ExperienceKeyBucketedMatchRulesTypes: String, Codable, Hashable, Sendable, CaseIterable {
+            case bucketed_into_experience_key = "bucketed_into_experience_key"
+        }
         /// - Remark: Generated from `#/components/schemas/DayOfWeekMatchRulesTypes`.
         @frozen public enum DayOfWeekMatchRulesTypes: String, Codable, Hashable, Sendable, CaseIterable {
             case local_time_day_of_week = "local_time_day_of_week"
@@ -2299,6 +2303,98 @@ public enum Components {
                 try self.value2.encode(to: encoder)
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule`.
+        public struct ExperienceKeyBucketedMatchRule: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value1`.
+            public var value1: Components.Schemas.BaseRuleWithStringValue
+            /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2`.
+            public struct Value2Payload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/rule_type`.
+                public var rule_type: Components.Schemas.ExperienceKeyBucketedMatchRulesTypes
+                /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching`.
+                public struct matchingPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value1`.
+                    public var value1: Components.Schemas.BaseMatch
+                    /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value2`.
+                    public struct Value2Payload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value2/match_type`.
+                        public var match_type: Components.Schemas.ChoiceMatchingOptions?
+                        /// Creates a new `Value2Payload`.
+                        ///
+                        /// - Parameters:
+                        ///   - match_type:
+                        public init(match_type: Components.Schemas.ChoiceMatchingOptions? = nil) {
+                            self.match_type = match_type
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case match_type
+                        }
+                    }
+                    /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching/value2`.
+                    public var value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload.Value2Payload
+                    /// Creates a new `matchingPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - value1:
+                    ///   - value2:
+                    public init(
+                        value1: Components.Schemas.BaseMatch,
+                        value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload.Value2Payload
+                    ) {
+                        self.value1 = value1
+                        self.value2 = value2
+                    }
+                    public init(from decoder: any Swift.Decoder) throws {
+                        self.value1 = try .init(from: decoder)
+                        self.value2 = try .init(from: decoder)
+                    }
+                    public func encode(to encoder: any Swift.Encoder) throws {
+                        try self.value1.encode(to: encoder)
+                        try self.value2.encode(to: encoder)
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2/matching`.
+                public var matching: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload?
+                /// Creates a new `Value2Payload`.
+                ///
+                /// - Parameters:
+                ///   - rule_type:
+                ///   - matching:
+                public init(
+                    rule_type: Components.Schemas.ExperienceKeyBucketedMatchRulesTypes,
+                    matching: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload.matchingPayload? = nil
+                ) {
+                    self.rule_type = rule_type
+                    self.matching = matching
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case rule_type
+                    case matching
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ExperienceKeyBucketedMatchRule/value2`.
+            public var value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload
+            /// Creates a new `ExperienceKeyBucketedMatchRule`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.BaseRuleWithStringValue,
+                value2: Components.Schemas.ExperienceKeyBucketedMatchRule.Value2Payload
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                self.value1 = try .init(from: decoder)
+                self.value2 = try .init(from: decoder)
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try self.value1.encode(to: encoder)
+                try self.value2.encode(to: encoder)
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/DayOfWeekMatchRule`.
         public struct DayOfWeekMatchRule: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/DayOfWeekMatchRule/value1`.
@@ -2861,6 +2957,8 @@ public enum Components {
             case browser_version(Components.Schemas.GenericTextMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElement/GenericBoolMatchRule`.
             case bucketed_into_experience(Components.Schemas.GenericBoolMatchRule)
+            /// - Remark: Generated from `#/components/schemas/RuleElement/ExperienceKeyBucketedMatchRule`.
+            case bucketed_into_experience_key(Components.Schemas.ExperienceKeyBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElement/SegmentBucketedMatchRule`.
             case bucketed_into_segment(Components.Schemas.SegmentBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElement/GenericTextMatchRule`.
@@ -2971,6 +3069,8 @@ public enum Components {
                     self = .browser_version(try .init(from: decoder))
                 case "bucketed_into_experience":
                     self = .bucketed_into_experience(try .init(from: decoder))
+                case "bucketed_into_experience_key":
+                    self = .bucketed_into_experience_key(try .init(from: decoder))
                 case "bucketed_into_segment":
                     self = .bucketed_into_segment(try .init(from: decoder))
                 case "campaign":
@@ -3081,6 +3181,8 @@ public enum Components {
                     try value.encode(to: encoder)
                 case let .bucketed_into_experience(value):
                     try value.encode(to: encoder)
+                case let .bucketed_into_experience_key(value):
+                    try value.encode(to: encoder)
                 case let .bucketed_into_segment(value):
                     try value.encode(to: encoder)
                 case let .campaign(value):
@@ -3186,6 +3288,8 @@ public enum Components {
             case browser_version(Components.Schemas.GenericTextMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElementAudience/GenericBoolMatchRule`.
             case bucketed_into_experience(Components.Schemas.GenericBoolMatchRule)
+            /// - Remark: Generated from `#/components/schemas/RuleElementAudience/ExperienceKeyBucketedMatchRule`.
+            case bucketed_into_experience_key(Components.Schemas.ExperienceKeyBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElementAudience/SegmentBucketedMatchRule`.
             case bucketed_into_segment(Components.Schemas.SegmentBucketedMatchRule)
             /// - Remark: Generated from `#/components/schemas/RuleElementAudience/GenericTextMatchRule`.
@@ -3300,6 +3404,8 @@ public enum Components {
                     self = .browser_version(try .init(from: decoder))
                 case "bucketed_into_experience":
                     self = .bucketed_into_experience(try .init(from: decoder))
+                case "bucketed_into_experience_key":
+                    self = .bucketed_into_experience_key(try .init(from: decoder))
                 case "bucketed_into_segment":
                     self = .bucketed_into_segment(try .init(from: decoder))
                 case "campaign":
@@ -3413,6 +3519,8 @@ public enum Components {
                 case let .browser_version(value):
                     try value.encode(to: encoder)
                 case let .bucketed_into_experience(value):
+                    try value.encode(to: encoder)
+                case let .bucketed_into_experience_key(value):
                     try value.encode(to: encoder)
                 case let .bucketed_into_segment(value):
                     try value.encode(to: encoder)
@@ -3767,20 +3875,7 @@ public enum Components {
             ///
             ///
             /// - Remark: Generated from `#/components/schemas/VisitorInsightsBase/sampling_rate`.
-            @frozen public enum sampling_ratePayload: Int, Codable, Hashable, Sendable, CaseIterable {
-                case _5 = 5
-                case _10 = 10
-                case _20 = 20
-                case _30 = 30
-                case _40 = 40
-                case _50 = 50
-            }
-            /// The percentage of visitors included in sampling for Convert Signals session recordings and Heatmaps for this project.
-            /// Higher values collect data from a larger share of traffic and consume allocation faster.
-            ///
-            ///
-            /// - Remark: Generated from `#/components/schemas/VisitorInsightsBase/sampling_rate`.
-            public var sampling_rate: Components.Schemas.VisitorInsightsBase.sampling_ratePayload?
+            public var sampling_rate: Swift.Int?
             /// Maximum number of visits per variation used when generating a heatmap for this project.
             /// Applies to newly created heatmaps when an experience is activated.
             ///
@@ -3808,7 +3903,7 @@ public enum Components {
             public init(
                 enabled: Swift.Bool? = nil,
                 obfuscate_text: Swift.Bool? = nil,
-                sampling_rate: Components.Schemas.VisitorInsightsBase.sampling_ratePayload? = nil,
+                sampling_rate: Swift.Int? = nil,
                 heatmap_visits_limit: Components.Schemas.VisitorInsightsBase.heatmap_visits_limitPayload? = nil
             ) {
                 self.enabled = enabled
@@ -6419,6 +6514,52 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ConfigExperience/settings`.
             public var settings: Components.Schemas.ConfigExperience.settingsPayload?
+            /// Forms attached to this experience. Present only when the experience has at least one served entry,
+            /// and omitted when the project turns forms off or its `durable_visitor_id` setting is false.
+            /// It is also omitted while the account's `forms_over_quota` is set (CAP-19).
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperience/forms`.
+            public var forms: [Components.Schemas.ConfigExperienceForm]?
+            /// Per-experience Visitor Insights flags for the tracking script.
+            /// Present as an object when project visitor_insights.enabled is on (`heatmap_enabled` and
+            /// `signals_enabled` default true). Omitted when the project setting is off.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights`.
+            public struct visitor_insightsPayload: Codable, Hashable, Sendable {
+                /// Whether heatmaps are enabled for this experience.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights/heatmap_enabled`.
+                public var heatmap_enabled: Swift.Bool?
+                /// Whether session recordings (Convert Signals™) are enabled for this experience.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights/signals_enabled`.
+                public var signals_enabled: Swift.Bool?
+                /// Creates a new `visitor_insightsPayload`.
+                ///
+                /// - Parameters:
+                ///   - heatmap_enabled: Whether heatmaps are enabled for this experience.
+                ///   - signals_enabled: Whether session recordings (Convert Signals™) are enabled for this experience.
+                public init(
+                    heatmap_enabled: Swift.Bool? = nil,
+                    signals_enabled: Swift.Bool? = nil
+                ) {
+                    self.heatmap_enabled = heatmap_enabled
+                    self.signals_enabled = signals_enabled
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case heatmap_enabled
+                    case signals_enabled
+                }
+            }
+            /// Per-experience Visitor Insights flags for the tracking script.
+            /// Present as an object when project visitor_insights.enabled is on (`heatmap_enabled` and
+            /// `signals_enabled` default true). Omitted when the project setting is off.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperience/visitor_insights`.
+            public var visitor_insights: Components.Schemas.ConfigExperience.visitor_insightsPayload?
             /// Creates a new `ConfigExperience`.
             ///
             /// - Parameters:
@@ -6440,6 +6581,8 @@ public enum Components {
             ///   - environments: List of environments that this experience is supposed to run on. The full list of available environments is defined at 
             ///   - environment: The environment where this experience will run. It has to be one of the environments defined at the project level
             ///   - settings: Various experience's settings
+            ///   - forms: Forms attached to this experience. Present only when the experience has at least one served entry,
+            ///   - visitor_insights: Per-experience Visitor Insights flags for the tracking script.
             public init(
                 id: Swift.String? = nil,
                 name: Swift.String? = nil,
@@ -6458,7 +6601,9 @@ public enum Components {
                 integrations: Components.Schemas.ConfigExperience.integrationsPayload? = nil,
                 environments: [Swift.String]? = nil,
                 environment: Swift.String? = nil,
-                settings: Components.Schemas.ConfigExperience.settingsPayload? = nil
+                settings: Components.Schemas.ConfigExperience.settingsPayload? = nil,
+                forms: [Components.Schemas.ConfigExperienceForm]? = nil,
+                visitor_insights: Components.Schemas.ConfigExperience.visitor_insightsPayload? = nil
             ) {
                 self.id = id
                 self.name = name
@@ -6478,6 +6623,8 @@ public enum Components {
                 self.environments = environments
                 self.environment = environment
                 self.settings = settings
+                self.forms = forms
+                self.visitor_insights = visitor_insights
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -6498,6 +6645,8 @@ public enum Components {
                 case environments
                 case environment
                 case settings
+                case forms
+                case visitor_insights
             }
         }
         /// Multipage Experience Page object
@@ -6781,6 +6930,294 @@ public enum Components {
             public enum CodingKeys: String, CodingKey {
                 case key
                 case _type = "type"
+            }
+        }
+        /// When a form may show again to a visitor who saw it. Each setting is a number of minutes, and null means never.
+        /// Both properties are required when the object is present.
+        ///
+        ///
+        /// - Remark: Generated from `#/components/schemas/FormRepeat`.
+        public struct FormRepeat: Codable, Hashable, Sendable {
+            /// Minutes after the visitor reaches the end screen before the form may show again, counted from completion.
+            /// Null means the form never shows again after completion.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/FormRepeat/after_completion_minutes`.
+            public var after_completion_minutes: Swift.Int?
+            /// Minutes after the visitor closes the form without completing it, or leaves the page with it open,
+            /// before the form may show again, counted from the close. Null means the form never shows again after a close.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/FormRepeat/after_close_minutes`.
+            public var after_close_minutes: Swift.Int?
+            /// Creates a new `FormRepeat`.
+            ///
+            /// - Parameters:
+            ///   - after_completion_minutes: Minutes after the visitor reaches the end screen before the form may show again, counted from completion.
+            ///   - after_close_minutes: Minutes after the visitor closes the form without completing it, or leaves the page with it open,
+            public init(
+                after_completion_minutes: Swift.Int? = nil,
+                after_close_minutes: Swift.Int? = nil
+            ) {
+                self.after_completion_minutes = after_completion_minutes
+                self.after_close_minutes = after_close_minutes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case after_completion_minutes
+                case after_close_minutes
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.after_completion_minutes = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .after_completion_minutes
+                )
+                self.after_close_minutes = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .after_close_minutes
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "after_completion_minutes",
+                    "after_close_minutes"
+                ])
+            }
+        }
+        /// When the form shows after the visitor matches the attachment.
+        /// - `immediate`: at once.
+        /// - `delay`: after `delay_seconds`.
+        /// - `exit_intent`: when the visitor moves to leave the page.
+        /// - `manual`: only when the page calls the tracking script API.
+        ///
+        ///
+        /// - Remark: Generated from `#/components/schemas/FormTriggerType`.
+        @frozen public enum FormTriggerType: String, Codable, Hashable, Sendable, CaseIterable {
+            case immediate = "immediate"
+            case delay = "delay"
+            case exit_intent = "exit_intent"
+            case manual = "manual"
+        }
+        /// Display trigger of an attachment.
+        ///
+        /// - Remark: Generated from `#/components/schemas/FormTrigger`.
+        public struct FormTrigger: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FormTrigger/type`.
+            public var _type: Components.Schemas.FormTriggerType
+            /// Seconds to wait before showing the form. Set only when `type` is `delay`, otherwise null or omitted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/FormTrigger/delay_seconds`.
+            public var delay_seconds: Swift.Int?
+            /// Creates a new `FormTrigger`.
+            ///
+            /// - Parameters:
+            ///   - _type:
+            ///   - delay_seconds: Seconds to wait before showing the form. Set only when `type` is `delay`, otherwise null or omitted.
+            public init(
+                _type: Components.Schemas.FormTriggerType,
+                delay_seconds: Swift.Int? = nil
+            ) {
+                self._type = _type
+                self.delay_seconds = delay_seconds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case _type = "type"
+                case delay_seconds
+            }
+        }
+        /// Device class that may see the form.
+        ///
+        /// - Remark: Generated from `#/components/schemas/FormDevice`.
+        @frozen public enum FormDevice: String, Codable, Hashable, Sendable, CaseIterable {
+            case all = "all"
+            case desktop = "desktop"
+            case mobile = "mobile"
+            case tablet = "tablet"
+        }
+        /// Percentage of eligible visitors who see the form.
+        ///
+        /// - Remark: Generated from `#/components/schemas/FormSampling`.
+        public typealias FormSampling = Swift.Int
+        /// Display priority. When several forms qualify for one visitor, the larger value wins.
+        ///
+        /// - Remark: Generated from `#/components/schemas/FormPriority`.
+        public typealias FormPriority = Swift.Int
+        /// Where the widget sits on the page.
+        ///
+        /// - Remark: Generated from `#/components/schemas/FormPosition`.
+        @frozen public enum FormPosition: String, Codable, Hashable, Sendable, CaseIterable {
+            case bottom_right = "bottom_right"
+            case bottom_left = "bottom_left"
+            case top_right = "top_right"
+            case top_left = "top_left"
+            case center = "center"
+        }
+        /// One form attached to an experience. Only enabled attachments of active forms appear.
+        /// The tracking script fetches the definition of `form_id` at `version` from the form definition endpoint.
+        ///
+        ///
+        /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm`.
+        public struct ConfigExperienceForm: Codable, Hashable, Sendable {
+            /// Attachment id. It is the sampling key of the visitor.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/attachment_id`.
+            public var attachment_id: Swift.String
+            /// Form id.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/form_id`.
+            public var form_id: Swift.String
+            /// Latest version of the form.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/version`.
+            public var version: Swift.Int
+            /// Variation ids of the experience that show the form. Null means all variations.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/variation_ids`.
+            public var variation_ids: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/trigger`.
+            public var trigger: Components.Schemas.FormTrigger
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/device`.
+            public var device: Components.Schemas.FormDevice
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/sampling`.
+            public var sampling: Components.Schemas.FormSampling
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/priority`.
+            public struct priorityPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/priority/value1`.
+                public var value1: Components.Schemas.FormPriority
+                /// Display priority. A larger value wins, and a tie goes to the lower `attachment_id`.
+                ///
+                /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/priority/value2`.
+                public var value2: OpenAPIValueContainer
+                /// Creates a new `priorityPayload`.
+                ///
+                /// - Parameters:
+                ///   - value1:
+                ///   - value2: Display priority. A larger value wins, and a tie goes to the lower `attachment_id`.
+                public init(
+                    value1: Components.Schemas.FormPriority,
+                    value2: OpenAPIValueContainer
+                ) {
+                    self.value1 = value1
+                    self.value2 = value2
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                    self.value2 = try .init(from: decoder)
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeToSingleValueContainer(self.value1)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/priority`.
+            public var priority: Components.Schemas.ConfigExperienceForm.priorityPayload
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/position`.
+            public var position: Components.Schemas.FormPosition
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/repeat`.
+            public struct _repeatPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/repeat/value1`.
+                public var value1: Components.Schemas.FormRepeat
+                /// Repeat settings of the form, taken from its latest version.
+                /// Filled with `after_completion_minutes: null` and `after_close_minutes: 10080` when the version holds none.
+                ///
+                ///
+                /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/repeat/value2`.
+                public var value2: OpenAPIValueContainer
+                /// Creates a new `_repeatPayload`.
+                ///
+                /// - Parameters:
+                ///   - value1:
+                ///   - value2: Repeat settings of the form, taken from its latest version.
+                public init(
+                    value1: Components.Schemas.FormRepeat,
+                    value2: OpenAPIValueContainer
+                ) {
+                    self.value1 = value1
+                    self.value2 = value2
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    self.value1 = try .init(from: decoder)
+                    self.value2 = try .init(from: decoder)
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try self.value1.encode(to: encoder)
+                    try self.value2.encode(to: encoder)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/repeat`.
+            public var _repeat: Components.Schemas.ConfigExperienceForm._repeatPayload
+            /// Display rules of the served version. An empty object when the version has none. At most 4096 bytes serialized by default.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/display_rules`.
+            public struct display_rulesPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: OpenAPIObjectContainer
+                /// Creates a new `display_rulesPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: OpenAPIObjectContainer = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// Display rules of the served version. An empty object when the version has none. At most 4096 bytes serialized by default.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ConfigExperienceForm/display_rules`.
+            public var display_rules: Components.Schemas.ConfigExperienceForm.display_rulesPayload
+            /// Creates a new `ConfigExperienceForm`.
+            ///
+            /// - Parameters:
+            ///   - attachment_id: Attachment id. It is the sampling key of the visitor.
+            ///   - form_id: Form id.
+            ///   - version: Latest version of the form.
+            ///   - variation_ids: Variation ids of the experience that show the form. Null means all variations.
+            ///   - trigger:
+            ///   - device:
+            ///   - sampling:
+            ///   - priority:
+            ///   - position:
+            ///   - _repeat:
+            ///   - display_rules: Display rules of the served version. An empty object when the version has none. At most 4096 bytes serialized by default.
+            public init(
+                attachment_id: Swift.String,
+                form_id: Swift.String,
+                version: Swift.Int,
+                variation_ids: [Swift.String]? = nil,
+                trigger: Components.Schemas.FormTrigger,
+                device: Components.Schemas.FormDevice,
+                sampling: Components.Schemas.FormSampling,
+                priority: Components.Schemas.ConfigExperienceForm.priorityPayload,
+                position: Components.Schemas.FormPosition,
+                _repeat: Components.Schemas.ConfigExperienceForm._repeatPayload,
+                display_rules: Components.Schemas.ConfigExperienceForm.display_rulesPayload
+            ) {
+                self.attachment_id = attachment_id
+                self.form_id = form_id
+                self.version = version
+                self.variation_ids = variation_ids
+                self.trigger = trigger
+                self.device = device
+                self.sampling = sampling
+                self.priority = priority
+                self.position = position
+                self._repeat = _repeat
+                self.display_rules = display_rules
+            }
+            public enum CodingKeys: String, CodingKey {
+                case attachment_id
+                case form_id
+                case version
+                case variation_ids
+                case trigger
+                case device
+                case sampling
+                case priority
+                case position
+                case _repeat = "repeat"
+                case display_rules
             }
         }
         /// Goal item to be tracked  inside a project
@@ -8504,7 +8941,7 @@ public enum Components {
                 /// The sampling rate for tracking events.
                 ///
                 /// - Remark: Generated from `#/components/schemas/VisitorInsightsData/value2/sampling_rate`.
-                public var sampling_rate: Swift.Double?
+                public var sampling_rate: Swift.Int?
                 /// Creates a new `Value2Payload`.
                 ///
                 /// - Parameters:
@@ -8512,7 +8949,7 @@ public enum Components {
                 ///   - sampling_rate: The sampling rate for tracking events.
                 public init(
                     tracking_id: Components.Schemas.VisitorInsightsTrackingId? = nil,
-                    sampling_rate: Swift.Double? = nil
+                    sampling_rate: Swift.Int? = nil
                 ) {
                     self.tracking_id = tracking_id
                     self.sampling_rate = sampling_rate

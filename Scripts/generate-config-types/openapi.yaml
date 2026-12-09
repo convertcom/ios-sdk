@@ -287,8 +287,11 @@ paths:
           schema:
             type: integer
         - name: visitor_id
-          in: query
-          description: ID of the visitor to be retrieved
+          in: path
+          description: >-
+            ID of the visitor to be retrieved. Use the same visitor ID sent to
+            the tracking endpoints. They accept only 0-9, a-z, A-Z, ., - and _.
+            Keep it to 64 characters or fewer.
           required: true
           schema:
             type: string
@@ -319,8 +322,11 @@ paths:
           schema:
             type: string
         - name: visitor_id
-          in: query
-          description: ID of the visitor to be retrieved
+          in: path
+          description: >-
+            ID of the visitor to be retrieved. Use the same visitor ID sent to
+            the tracking endpoints. They accept only 0-9, a-z, A-Z, ., - and _.
+            Keep it to 64 characters or fewer.
           required: true
           schema:
             type: string
@@ -337,6 +343,63 @@ paths:
         description: Live API server for **Visitor Data** endpoints
       - url: 'https://cdn-provider-dev.convertexperiments.com/api/v1'
         description: Live API server for **Visitor Data** endpoints
+  '/form/{account_id}/{project_id}/{form_id}/{version}':
+    get:
+      operationId: getFormDefinition
+      summary: Get a form definition
+      description: >
+        Returns one saved version of a form. The config lists the latest saved
+        version of each active form.
+
+        The tracking script calls this endpoint for each entry of
+        `ConfigExperience.forms`.
+
+        A version never changes, so the answer is cached for a year and the URL
+        changes with each new version.
+
+        The endpoint needs no authentication. A missing form or version answers
+        404 with `Cache-Control: no-store`.
+      tags:
+        - Project Config
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          description: ID of the account that owns the form
+          schema:
+            type: integer
+        - name: project_id
+          in: path
+          required: true
+          description: ID of the project that owns the form
+          schema:
+            type: integer
+        - name: form_id
+          in: path
+          required: true
+          description: ID of the form
+          schema:
+            type: integer
+            minimum: 1
+        - name: version
+          in: path
+          required: true
+          description: 'Version number of the form, counted from 1'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          $ref: '#/components/responses/FormDefinitionResponse'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+    servers:
+      - url: 'https://cdn-4.convertexperiments.com/api/v1'
+        description: Live API server for **Configs** endpoints
+      - url: 'https://cdn-provider-dev.convertexperiments.com/api/v1'
+        description: Live API server for **Configs** endpoints
 components:
   securitySchemes:
     sdkKeyAuth:
@@ -403,6 +466,20 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/VisitorDataResponseData'
+    FormDefinitionResponse:
+      description: >-
+        A saved form definition. It is immutable, so the cache keeps it for a
+        year.
+      headers:
+        Cache-Control:
+          description: 'Always `public, max-age=31536000, immutable`.'
+          schema:
+            type: string
+            example: 'public, max-age=31536000, immutable'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/FormDefinition'
   schemas:
     ConfigAudience:
       description: Base Audience object
@@ -414,6 +491,7 @@ components:
         key:
           description: Audience unique key
           type: string
+          nullable: true
         name:
           type: string
           description: Audience Name
@@ -514,11 +592,11 @@ components:
         onlyCount:
           type: boolean
           description: >
-            If set to `true` in a list request, the response will only contain
-            the total count of matching items (`extra.pagination.items_count`)
+            If set to `true` in a list request, the response is `{"data":
+            <count>}`: `data` is the total number of matching items
 
-            and will not include the actual item data. Useful for quickly
-            getting totals without fetching full datasets.
+            (an integer), with no item data and no `extra` object. Useful for
+            quickly getting totals without fetching full datasets.
     Extra:
       type: object
       properties:
@@ -808,6 +886,31 @@ components:
         - page_tag_custom_3
         - page_tag_custom_4
         - visitor_id
+    TextMatchRulesTypesNoUrl:
+      description: >-
+        Text rule types allowed in permanent and transient audiences, which do
+        not support URL matching (`url`, `url_with_query`, `query_string`).
+      type: string
+      enum:
+        - campaign
+        - keyword
+        - medium
+        - source_name
+        - city
+        - region
+        - browser_version
+        - user_agent
+        - page_tag_page_type
+        - page_tag_category_id
+        - page_tag_category_name
+        - page_tag_product_sku
+        - page_tag_product_name
+        - page_tag_customer_id
+        - page_tag_custom_1
+        - page_tag_custom_2
+        - page_tag_custom_3
+        - page_tag_custom_4
+        - visitor_id
     NumericMatchRulesTypes:
       type: string
       enum:
@@ -873,6 +976,10 @@ components:
       type: string
       enum:
         - bucketed_into_segment
+    ExperienceKeyBucketedMatchRulesTypes:
+      type: string
+      enum:
+        - bucketed_into_experience_key
     DayOfWeekMatchRulesTypes:
       type: string
       enum:
@@ -913,6 +1020,7 @@ components:
         - $ref: '#/components/schemas/LanguageMatchRulesTypes'
         - $ref: '#/components/schemas/GoalTriggeredMatchRulesTypes'
         - $ref: '#/components/schemas/SegmentBucketedMatchRulesTypes'
+        - $ref: '#/components/schemas/ExperienceKeyBucketedMatchRulesTypes'
         - $ref: '#/components/schemas/DayOfWeekMatchRulesTypes'
         - $ref: '#/components/schemas/HourOfDayMatchRulesTypes'
         - $ref: '#/components/schemas/MinuteOfHourMatchRulesTypes'
@@ -928,6 +1036,22 @@ components:
           properties:
             rule_type:
               $ref: '#/components/schemas/TextMatchRulesTypes'
+            matching:
+              allOf:
+                - $ref: '#/components/schemas/BaseMatch'
+                - type: object
+                  properties:
+                    match_type:
+                      $ref: '#/components/schemas/TextMatchingOptions'
+    GenericTextMatchRuleNoUrl:
+      allOf:
+        - $ref: '#/components/schemas/BaseRuleWithStringValue'
+        - type: object
+          required:
+            - rule_type
+          properties:
+            rule_type:
+              $ref: '#/components/schemas/TextMatchRulesTypesNoUrl'
             matching:
               allOf:
                 - $ref: '#/components/schemas/BaseMatch'
@@ -1175,6 +1299,22 @@ components:
                   properties:
                     match_type:
                       $ref: '#/components/schemas/ChoiceMatchingOptions'
+    ExperienceKeyBucketedMatchRule:
+      allOf:
+        - $ref: '#/components/schemas/BaseRuleWithStringValue'
+        - type: object
+          required:
+            - rule_type
+          properties:
+            rule_type:
+              $ref: '#/components/schemas/ExperienceKeyBucketedMatchRulesTypes'
+            matching:
+              allOf:
+                - $ref: '#/components/schemas/BaseMatch'
+                - type: object
+                  properties:
+                    match_type:
+                      $ref: '#/components/schemas/ChoiceMatchingOptions'
     ExperienceBucketedMatchRule:
       allOf:
         - $ref: '#/components/schemas/BaseRuleWithExperienceBucketedValue'
@@ -1289,7 +1429,7 @@ components:
                       $ref: '#/components/schemas/TextMatchingOptions'
     RuleElementNoUrl:
       oneOf:
-        - $ref: '#/components/schemas/GenericTextMatchRule'
+        - $ref: '#/components/schemas/GenericTextMatchRuleNoUrl'
         - $ref: '#/components/schemas/GenericNumericMatchRule'
         - $ref: '#/components/schemas/GenericBoolMatchRule'
         - $ref: '#/components/schemas/CookieMatchRule'
@@ -1300,6 +1440,7 @@ components:
         - $ref: '#/components/schemas/LanguageMatchRule'
         - $ref: '#/components/schemas/GoalTriggeredMatchRule'
         - $ref: '#/components/schemas/SegmentBucketedMatchRule'
+        - $ref: '#/components/schemas/ExperienceKeyBucketedMatchRule'
         - $ref: '#/components/schemas/DayOfWeekMatchRule'
         - $ref: '#/components/schemas/HourOfDayMatchRule'
         - $ref: '#/components/schemas/MinuteOfHourMatchRule'
@@ -1312,14 +1453,14 @@ components:
       discriminator:
         propertyName: rule_type
         mapping:
-          campaign: '#/components/schemas/GenericTextMatchRule'
-          keyword: '#/components/schemas/GenericTextMatchRule'
-          medium: '#/components/schemas/GenericTextMatchRule'
-          source_name: '#/components/schemas/GenericTextMatchRule'
+          campaign: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          keyword: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          medium: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          source_name: '#/components/schemas/GenericTextMatchRuleNoUrl'
           avg_time_page: '#/components/schemas/GenericNumericMatchRule'
-          city: '#/components/schemas/GenericTextMatchRule'
+          city: '#/components/schemas/GenericTextMatchRuleNoUrl'
           country: '#/components/schemas/CountryMatchRule'
-          region: '#/components/schemas/GenericTextMatchRule'
+          region: '#/components/schemas/GenericTextMatchRuleNoUrl'
           days_since_last_visit: '#/components/schemas/GenericNumericMatchRule'
           language: '#/components/schemas/LanguageMatchRule'
           pages_visited_count: '#/components/schemas/GenericNumericMatchRule'
@@ -1330,6 +1471,7 @@ components:
           visits_count: '#/components/schemas/GenericNumericMatchRule'
           bucketed_into_experience: '#/components/schemas/GenericBoolMatchRule'
           bucketed_into_segment: '#/components/schemas/SegmentBucketedMatchRule'
+          bucketed_into_experience_key: '#/components/schemas/ExperienceKeyBucketedMatchRule'
           local_time_day_of_week: '#/components/schemas/DayOfWeekMatchRule'
           local_time_hour_of_day: '#/components/schemas/HourOfDayMatchRule'
           local_time_minute_of_hour: '#/components/schemas/MinuteOfHourMatchRule'
@@ -1337,29 +1479,29 @@ components:
           project_time_hour_of_day: '#/components/schemas/HourOfDayMatchRule'
           project_time_minute_of_hour: '#/components/schemas/MinuteOfHourMatchRule'
           browser_name: '#/components/schemas/BrowserNameMatchRule'
-          browser_version: '#/components/schemas/GenericTextMatchRule'
+          browser_version: '#/components/schemas/GenericTextMatchRuleNoUrl'
           os: '#/components/schemas/OsMatchRule'
-          user_agent: '#/components/schemas/GenericTextMatchRule'
+          user_agent: '#/components/schemas/GenericTextMatchRuleNoUrl'
           is_desktop: '#/components/schemas/GenericBoolMatchRule'
           is_mobile: '#/components/schemas/GenericBoolMatchRule'
           is_tablet: '#/components/schemas/GenericBoolMatchRule'
           js_condition: '#/components/schemas/JsConditionMatchRule'
-          page_tag_page_type: '#/components/schemas/GenericTextMatchRule'
-          page_tag_category_id: '#/components/schemas/GenericTextMatchRule'
-          page_tag_category_name: '#/components/schemas/GenericTextMatchRule'
-          page_tag_product_sku: '#/components/schemas/GenericTextMatchRule'
-          page_tag_product_name: '#/components/schemas/GenericTextMatchRule'
+          page_tag_page_type: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_category_id: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_category_name: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_product_sku: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_product_name: '#/components/schemas/GenericTextMatchRuleNoUrl'
           page_tag_product_price: '#/components/schemas/GenericNumericMatchRule'
-          page_tag_customer_id: '#/components/schemas/GenericTextMatchRule'
-          page_tag_custom_1: '#/components/schemas/GenericTextMatchRule'
-          page_tag_custom_2: '#/components/schemas/GenericTextMatchRule'
-          page_tag_custom_3: '#/components/schemas/GenericTextMatchRule'
-          page_tag_custom_4: '#/components/schemas/GenericTextMatchRule'
+          page_tag_customer_id: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_custom_1: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_custom_2: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_custom_3: '#/components/schemas/GenericTextMatchRuleNoUrl'
+          page_tag_custom_4: '#/components/schemas/GenericTextMatchRuleNoUrl'
           weather_condition: '#/components/schemas/WeatherConditionMatchRule'
           generic_text_key_value: '#/components/schemas/GenericTextKeyValueMatchRule'
           generic_numeric_key_value: '#/components/schemas/GenericNumericKeyValueMatchRule'
           generic_bool_key_value: '#/components/schemas/GenericBoolKeyValueMatchRule'
-          visitor_id: '#/components/schemas/GenericTextMatchRule'
+          visitor_id: '#/components/schemas/GenericTextMatchRuleNoUrl'
           visitor_data_exists: '#/components/schemas/VisitorDataExistsMatchRule'
     RuleElement:
       oneOf:
@@ -1374,6 +1516,7 @@ components:
         - $ref: '#/components/schemas/LanguageMatchRule'
         - $ref: '#/components/schemas/GoalTriggeredMatchRule'
         - $ref: '#/components/schemas/SegmentBucketedMatchRule'
+        - $ref: '#/components/schemas/ExperienceKeyBucketedMatchRule'
         - $ref: '#/components/schemas/DayOfWeekMatchRule'
         - $ref: '#/components/schemas/HourOfDayMatchRule'
         - $ref: '#/components/schemas/MinuteOfHourMatchRule'
@@ -1406,6 +1549,7 @@ components:
           visits_count: '#/components/schemas/GenericNumericMatchRule'
           bucketed_into_experience: '#/components/schemas/GenericBoolMatchRule'
           bucketed_into_segment: '#/components/schemas/SegmentBucketedMatchRule'
+          bucketed_into_experience_key: '#/components/schemas/ExperienceKeyBucketedMatchRule'
           local_time_day_of_week: '#/components/schemas/DayOfWeekMatchRule'
           local_time_hour_of_day: '#/components/schemas/HourOfDayMatchRule'
           local_time_minute_of_hour: '#/components/schemas/MinuteOfHourMatchRule'
@@ -1448,6 +1592,7 @@ components:
         - $ref: '#/components/schemas/LanguageMatchRule'
         - $ref: '#/components/schemas/GoalTriggeredMatchRule'
         - $ref: '#/components/schemas/SegmentBucketedMatchRule'
+        - $ref: '#/components/schemas/ExperienceKeyBucketedMatchRule'
         - $ref: '#/components/schemas/DayOfWeekMatchRule'
         - $ref: '#/components/schemas/HourOfDayMatchRule'
         - $ref: '#/components/schemas/MinuteOfHourMatchRule'
@@ -1481,6 +1626,7 @@ components:
           visits_count: '#/components/schemas/GenericNumericMatchRule'
           bucketed_into_experience: '#/components/schemas/GenericBoolMatchRule'
           bucketed_into_segment: '#/components/schemas/SegmentBucketedMatchRule'
+          bucketed_into_experience_key: '#/components/schemas/ExperienceKeyBucketedMatchRule'
           local_time_day_of_week: '#/components/schemas/DayOfWeekMatchRule'
           local_time_hour_of_day: '#/components/schemas/HourOfDayMatchRule'
           local_time_minute_of_hour: '#/components/schemas/MinuteOfHourMatchRule'
@@ -1819,14 +1965,9 @@ components:
             obfuscated inside a recording.
         sampling_rate:
           type: integer
+          minimum: 0
+          maximum: 100
           default: 5
-          enum:
-            - 5
-            - 10
-            - 20
-            - 30
-            - 40
-            - 50
           description: >
             The percentage of visitors included in sampling for Convert Signals
             session recordings and Heatmaps for this project.
@@ -1996,6 +2137,10 @@ components:
         version and retry your update with the new concurrency_key. This
         implements optimistic concurrency control to prevent lost updates in
         concurrent scenarios.
+    UserAuthMetaData:
+      type: string
+      description: Device fingerprint computed by client-side.
+      x-mcp-exclude-field: true
     ConfigResponseData:
       type: object
       description: >-
@@ -3021,6 +3166,7 @@ components:
         key:
           description: Experience readable key that uniquely identifies this experience
           type: string
+          nullable: true
         locations:
           description: >-
             List of locations IDs on which this experience is presented. Either
@@ -3173,6 +3319,39 @@ components:
                   $ref: '#/components/schemas/GenericListMatchingOptions'
                 locations:
                   $ref: '#/components/schemas/GenericListMatchingOptions'
+        forms:
+          type: array
+          description: >
+            Forms attached to this experience. Present only when the experience
+            has at least one served entry,
+
+            and omitted when the project turns forms off or its
+            `durable_visitor_id` setting is false.
+
+            It is also omitted while the account's `forms_over_quota` is set
+            (CAP-19).
+          items:
+            $ref: '#/components/schemas/ConfigExperienceForm'
+        visitor_insights:
+          type: object
+          nullable: true
+          description: >
+            Per-experience Visitor Insights flags for the tracking script.
+
+            Present as an object when project visitor_insights.enabled is on
+            (`heatmap_enabled` and
+
+            `signals_enabled` default true). Omitted when the project setting is
+            off.
+          properties:
+            heatmap_enabled:
+              type: boolean
+              description: Whether heatmaps are enabled for this experience.
+            signals_enabled:
+              type: boolean
+              description: >-
+                Whether session recordings (Convert Signals™) are enabled for
+                this experience.
     MultipageExperiencePage:
       description: Multipage Experience Page object
       allOf:
@@ -3206,6 +3385,7 @@ components:
         key:
           description: Variation Key
           type: string
+          nullable: true
         traffic_allocation:
           description: >
             Percentage of traffic allocation for this variation, as a number
@@ -3270,6 +3450,7 @@ components:
         key:
           description: A unique per project level identifier
           type: string
+          nullable: true
         variables:
           type: array
           description: An array of user-defined variables of a feature.
@@ -3295,6 +3476,365 @@ components:
             - json
             - integer
             - string
+    FormQuestionType:
+      type: string
+      description: >
+        Kind of a form question.
+
+        - `single_choice`: the visitor picks one of the `choices`. A choice with
+        `other: true` accepts free text.
+
+        - `nps`: an integer from 0 to 10.
+
+        - `rating`: an integer from `min` to `max`.
+
+        - `open_text`: free text, at most `max_length` characters.
+      enum:
+        - single_choice
+        - nps
+        - rating
+        - open_text
+    FormChoice:
+      type: object
+      description: One choice of a `single_choice` question.
+      required:
+        - id
+        - label
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: >-
+            Choice id, unique within the form. Responses record it in
+            `choice_ids`.
+        label:
+          type: string
+          description: Text shown to the visitor.
+        other:
+          type: boolean
+          default: false
+          description: >-
+            If true, the choice is the "Other" option and accepts free text. A
+            question has at most one.
+    FormQuestion:
+      type: object
+      description: >
+        One question of a form. The type-specific fields apply only to their
+        question type:
+
+        `choices` to `single_choice`, `min` and `max` to `rating`, `max_length`
+        and `contact_info` to `open_text`.
+      required:
+        - id
+        - type
+        - title
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: >-
+            Question id, unique inside the form. Responses record it in
+            `question_id`.
+        type:
+          $ref: '#/components/schemas/FormQuestionType'
+        title:
+          type: string
+          description: Question text shown to the visitor.
+        required:
+          type: boolean
+          default: false
+          description: 'If true, the visitor must answer before moving on.'
+        choices:
+          type: array
+          description: >-
+            Choices of a `single_choice` question. At most 20 by default, and at
+            most one carries the `other` flag.
+          items:
+            $ref: '#/components/schemas/FormChoice'
+        min:
+          type: integer
+          description: Lowest value of a `rating` question. Must be lower than `max`.
+        max:
+          type: integer
+          description: Highest value of a `rating` question.
+        max_length:
+          type: integer
+          minimum: 1
+          description: >-
+            Longest answer of an `open_text` question, in characters. At most
+            2000 by default.
+        contact_info:
+          type: boolean
+          default: false
+          description: >
+            Only for `open_text`. If true, the question collects contact
+            details, and the answer text is stored
+
+            without the email and phone redaction that other open-text answers
+            get.
+    FormFontFamily:
+      type: string
+      default: inherit
+      description: Font of the widget. `inherit` takes the font of the page.
+      enum:
+        - inherit
+        - system-ui
+        - Arial
+        - Helvetica
+        - Georgia
+        - Times New Roman
+        - Verdana
+        - Trebuchet MS
+        - Tahoma
+        - Courier New
+    FormColor:
+      type: string
+      pattern: '^#[0-9A-Fa-f]{6}$'
+      description: 'A colour as a six-digit hex value, such as `#1A2B3C`.'
+    FormAppearance:
+      type: object
+      description: Font and colour settings of the widget. The API refuses any other key.
+      additionalProperties: false
+      properties:
+        font_family:
+          $ref: '#/components/schemas/FormFontFamily'
+        title_color:
+          allOf:
+            - $ref: '#/components/schemas/FormColor'
+            - description: Colour of the question titles.
+        text_color:
+          allOf:
+            - $ref: '#/components/schemas/FormColor'
+            - description: Colour of the body text.
+        background_color:
+          allOf:
+            - $ref: '#/components/schemas/FormColor'
+            - description: Colour of the widget background.
+        button_color:
+          allOf:
+            - $ref: '#/components/schemas/FormColor'
+            - description: Colour of the buttons.
+    FormRepeat:
+      type: object
+      description: >
+        When a form may show again to a visitor who saw it. Each setting is a
+        number of minutes, and null means never.
+
+        Both properties are required when the object is present.
+      required:
+        - after_completion_minutes
+        - after_close_minutes
+      additionalProperties: false
+      properties:
+        after_completion_minutes:
+          type: integer
+          minimum: 1
+          maximum: 525600
+          nullable: true
+          description: >
+            Minutes after the visitor reaches the end screen before the form may
+            show again, counted from completion.
+
+            Null means the form never shows again after completion.
+        after_close_minutes:
+          type: integer
+          minimum: 1
+          maximum: 525600
+          nullable: true
+          description: >
+            Minutes after the visitor closes the form without completing it, or
+            leaves the page with it open,
+
+            before the form may show again, counted from the close. Null means
+            the form never shows again after a close.
+    FormDefinitionContent:
+      type: object
+      description: The editable content of a form. The write requests accept this shape.
+      required:
+        - questions
+      properties:
+        questions:
+          type: array
+          description: The questions in display order. At most 20 by default.
+          items:
+            $ref: '#/components/schemas/FormQuestion'
+        logic:
+          type: object
+          additionalProperties: true
+          description: Branching and skip rules between questions.
+        appearance:
+          allOf:
+            - $ref: '#/components/schemas/FormAppearance'
+            - description: Font and colour settings of the widget. Every key is optional.
+        display_rules:
+          type: object
+          additionalProperties: true
+          description: >
+            Rules that decide when the form may show, such as page limits.
+
+            The serialized object must not exceed 4096 bytes by default, and the
+            API answers a validation error above it.
+
+            The schema cannot express a byte size, so this limit is described
+            here only.
+        repeat:
+          allOf:
+            - $ref: '#/components/schemas/FormRepeat'
+            - description: >
+                When the form may show again to a visitor who saw it. Optional:
+                a definition without it stays valid.
+
+                A version saved without it reads as `after_completion_minutes:
+                null` and `after_close_minutes: 10080`.
+
+                A change of `repeat` is a content change that writes the next
+                version.
+    FormDefinition:
+      description: >
+        A form definition as the read endpoints and the serving definition path
+        return it.
+
+        A saved version never changes once created.
+      allOf:
+        - $ref: '#/components/schemas/FormDefinitionContent'
+        - type: object
+          required:
+            - collect_partial
+          properties:
+            collect_partial:
+              type: boolean
+              description: >
+                If true, the tracking script sends each answer as given and
+                records which questions were shown.
+
+                If false, answers leave as one batch at the end of the form.
+    FormTriggerType:
+      type: string
+      description: |
+        When the form shows after the visitor matches the attachment.
+        - `immediate`: at once.
+        - `delay`: after `delay_seconds`.
+        - `exit_intent`: when the visitor moves to leave the page.
+        - `manual`: only when the page calls the tracking script API.
+      enum:
+        - immediate
+        - delay
+        - exit_intent
+        - manual
+    FormTrigger:
+      type: object
+      description: Display trigger of an attachment.
+      required:
+        - type
+      properties:
+        type:
+          $ref: '#/components/schemas/FormTriggerType'
+        delay_seconds:
+          type: integer
+          minimum: 1
+          maximum: 3600
+          nullable: true
+          description: >-
+            Seconds to wait before showing the form. Set only when `type` is
+            `delay`, otherwise null or omitted.
+    FormDevice:
+      type: string
+      description: Device class that may see the form.
+      enum:
+        - all
+        - desktop
+        - mobile
+        - tablet
+    FormSampling:
+      type: integer
+      minimum: 1
+      maximum: 100
+      description: Percentage of eligible visitors who see the form.
+    FormPriority:
+      type: integer
+      minimum: 0
+      maximum: 100
+      default: 0
+      description: >-
+        Display priority. When several forms qualify for one visitor, the larger
+        value wins.
+    FormPosition:
+      type: string
+      default: bottom_right
+      description: Where the widget sits on the page.
+      enum:
+        - bottom_right
+        - bottom_left
+        - top_right
+        - top_left
+        - center
+    ConfigExperienceForm:
+      type: object
+      description: >
+        One form attached to an experience. Only enabled attachments of active
+        forms appear.
+
+        The tracking script fetches the definition of `form_id` at `version`
+        from the form definition endpoint.
+      required:
+        - attachment_id
+        - form_id
+        - version
+        - variation_ids
+        - trigger
+        - device
+        - sampling
+        - priority
+        - position
+        - repeat
+        - display_rules
+      properties:
+        attachment_id:
+          type: string
+          description: Attachment id. It is the sampling key of the visitor.
+        form_id:
+          type: string
+          description: Form id.
+        version:
+          type: integer
+          minimum: 1
+          description: Latest version of the form.
+        variation_ids:
+          type: array
+          nullable: true
+          description: >-
+            Variation ids of the experience that show the form. Null means all
+            variations.
+          items:
+            type: string
+        trigger:
+          $ref: '#/components/schemas/FormTrigger'
+        device:
+          $ref: '#/components/schemas/FormDevice'
+        sampling:
+          $ref: '#/components/schemas/FormSampling'
+        priority:
+          allOf:
+            - $ref: '#/components/schemas/FormPriority'
+            - description: >-
+                Display priority. A larger value wins, and a tie goes to the
+                lower `attachment_id`.
+        position:
+          $ref: '#/components/schemas/FormPosition'
+        repeat:
+          allOf:
+            - $ref: '#/components/schemas/FormRepeat'
+            - description: >
+                Repeat settings of the form, taken from its latest version.
+
+                Filled with `after_completion_minutes: null` and
+                `after_close_minutes: 10080` when the version holds none.
+        display_rules:
+          type: object
+          additionalProperties: true
+          description: >-
+            Display rules of the served version. An empty object when the
+            version has none. At most 4096 bytes serialized by default.
     ConfigGoalBase:
       description: Goal item to be tracked  inside a project
       type: object
@@ -3308,6 +3848,7 @@ components:
         key:
           description: Goal Key
           type: string
+          nullable: true
         type:
           type: array
           description: List of goal types to be returned
@@ -3696,6 +4237,7 @@ components:
         key:
           description: Location unique key
           type: string
+          nullable: true
         name:
           type: string
           description: Location Name
@@ -3958,7 +4500,7 @@ components:
             tracking_id:
               $ref: '#/components/schemas/VisitorInsightsTrackingId'
             sampling_rate:
-              type: number
+              type: integer
               description: The sampling rate for tracking events.
               minimum: 0
               maximum: 100
@@ -4015,6 +4557,7 @@ components:
         key:
           description: Segment unique key
           type: string
+          nullable: true
         name:
           type: string
           description: Segment Name
@@ -4060,7 +4603,15 @@ components:
                 $ref: '#/components/schemas/VisitorSegments'
               visitorId:
                 type: string
-                description: Id of the visitor tracked
+                pattern: '^[0-9a-zA-Z._-]+$'
+                description: >
+                  The ID of the visitor tracked. Only 0-9, a-z, A-Z, ., - and _
+                  are allowed. The tracking server drops a visitor whose ID
+                  breaks this rule and still answers 200, so the events never
+                  reach reports or Live Logs. Keep the ID to 64 characters or
+                  fewer. One longer ID can stop reports from using visitor-level
+                  revenue statistics for its whole variation. An ID over 256
+                  characters may not be tracked at all.
               events:
                 type: array
                 description: List of events fired for the given visitor
@@ -4217,6 +4768,9 @@ components:
             - ai_tool
         campaign:
           description: Campaign string
+          type: string
+        content:
+          description: Content string (ad-creative identifier from utm_content)
           type: string
         visitorType:
           description: Type of the visitor
