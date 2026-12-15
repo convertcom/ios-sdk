@@ -238,6 +238,10 @@ public struct ConfigFetchService: ConfigProviding {
     /// to the cache → return the decoded config. Every failure stage degrades to `nil`,
     /// EXCEPT a cache-write failure, which is non-fatal (logged WARN, still returns the
     /// decoded config). The secret and the `Authorization` value are NEVER logged.
+    ///
+    /// Makes up to 3 attempts, waiting 100 ms then 300 ms between them. Only a thrown transport
+    /// error or an HTTP status of 500 to 599 is retried, and each failed attempt logs one WARN.
+    /// A 5xx body is never decoded or cached. A lower status is handled in one attempt, as before.
     /// - Returns: The decoded config on success, or `nil` on URL-build / network /
     ///   decode failure.
     public func fetchLiveConfig() async -> ProjectConfig? {
@@ -253,7 +257,9 @@ public struct ConfigFetchService: ConfigProviding {
             return nil
         }
 
-        guard let fetched = await getAndDecode(url: url, method: "fetchLiveConfig") else {
+        guard let fetched = await getAndDecode(
+            url: url, method: "fetchLiveConfig", retryOnServerError: true
+        ) else {
             return nil
         }
 
@@ -312,7 +318,11 @@ public struct ConfigFetchService: ConfigProviding {
     ///   - method: The originating public method name, for the WARN `{method}` field.
     /// - Returns: The decoded config AND the raw response bytes (the latter needed by
     ///   `fetchLiveConfig()` for its verbatim write-through), or `nil` on any failure stage.
-    private func getAndDecode(url: URL, method: String) async -> (config: ProjectConfig, data: Data)? {
+    private func getAndDecode(
+        url: URL,
+        method: String,
+        retryOnServerError: Bool = false
+    ) async -> (config: ProjectConfig, data: Data)? {
         // Auth header only when a non-empty secret is configured. The secret value is
         // never logged, and `toLoggable` strips any sk_/secret material from error text.
         var headers: [String: String] = [:]
@@ -320,20 +330,67 @@ public struct ConfigFetchService: ConfigProviding {
             headers["Authorization"] = "Bearer \(secret)"
         }
 
+        let attempts = retryOnServerError ? Self.retryBackoffNanoseconds.count + 1 : 1
+        for attempt in 0..<attempts {
+            if attempt > 0 {
+                // A cancelled caller stops retrying rather than sleeping through the backoff.
+                do {
+                    try await Task.sleep(nanoseconds: Self.retryBackoffNanoseconds[attempt - 1])
+                } catch {
+                    return nil
+                }
+            }
+            switch await attemptGet(
+                url: url, headers: headers, method: method, retryOnServerError: retryOnServerError
+            ) {
+            case .finished(let result):
+                return result
+            case .retry:
+                continue
+            }
+        }
+        return nil
+    }
+
+    /// Waits before the second and third attempt of ``fetchLiveConfig()``: 100 ms then 300 ms.
+    private static let retryBackoffNanoseconds: [UInt64] = [100_000_000, 300_000_000]
+
+    /// The result of one GET attempt: a final answer (a decoded config or `nil`), or a
+    /// transient failure the caller may retry.
+    private enum Attempt {
+        case finished((config: ProjectConfig, data: Data)?)
+        case retry
+    }
+
+    /// One GET + decode. A thrown error, or (only when `retryOnServerError`) a status of 500 to
+    /// 599, logs one WARN and asks for a retry. Any other status is decoded as before, so a 5xx
+    /// body is never decoded and never reaches the cache.
+    private func attemptGet(
+        url: URL,
+        headers: [String: String],
+        method: String,
+        retryOnServerError: Bool
+    ) async -> Attempt {
         let data: Data
+        let response: HTTPURLResponse
         do {
-            (data, _) = try await httpClient.get(url: url, headers: headers)
+            (data, response) = try await httpClient.get(url: url, headers: headers)
         } catch {
             warn(method: method, reason: "config fetch failed", detail: String(describing: error))
-            return nil
+            return retryOnServerError ? .retry : .finished(nil)
+        }
+
+        if retryOnServerError, (500...599).contains(response.statusCode) {
+            warn(method: method, reason: "config fetch failed", detail: "HTTP status \(response.statusCode)")
+            return .retry
         }
 
         do {
             let config = try JSONDecoder().decode(ProjectConfig.self, from: data)
-            return (config, data)
+            return .finished((config, data))
         } catch {
             warn(method: method, reason: "config decode failed", detail: String(describing: error))
-            return nil
+            return .finished(nil)
         }
     }
 }
